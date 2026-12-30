@@ -21,7 +21,7 @@ export default function Signatures() {
               <article key={slug} className={`grid items-center gap-6 md:gap-12 lg:gap-20 ${flip ? "md:grid-cols-[1fr_1.35fr]" : "md:grid-cols-[1.35fr_1fr]"}`}>
                 <div className={flip ? "md:order-2" : ""}>
                   <Tilt>
-                    <div data-mask className="relative aspect-[4/3] overflow-hidden rounded-feature bg-charcoal-soft">
+                    <div data-mask className="relative aspect-[6/5] overflow-hidden rounded-feature bg-charcoal-soft">
                       <div data-drift className="absolute -inset-y-[7%] inset-x-0"><Food item={item} sizes="(min-width:768px) 56vw, 100vw" /></div>
                     </div>
                   </Tilt>

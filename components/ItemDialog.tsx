@@ -23,7 +23,7 @@ function Body({ item, line }: { item: MenuItem; line?: CartLine }) {
   const row = "flex justify-between";
   return (
     <div className="grid md:grid-cols-[1.05fr_1fr]">
-      <div className="relative aspect-[4/3] bg-ivory-deep md:aspect-auto md:min-h-[520px]"><Food item={item} option={option} sizes="(min-width:768px) 480px, 100vw" className="card-in" /></div>
+      <div className="relative aspect-[6/5] bg-charcoal md:aspect-auto md:min-h-[520px]"><Food item={item} option={option} sizes="(min-width:768px) 480px, 100vw" className="card-in" /></div>
       <div className="flex flex-col p-5 sm:p-8">
         <h2 className="pr-12 text-[26px] leading-tight">{item.name}</h2>
         {item.ingredients ? <p className="mt-2 text-stone">{item.ingredients.join(", ")}</p> : <p className="mt-2 text-stone">{item.description}</p>}

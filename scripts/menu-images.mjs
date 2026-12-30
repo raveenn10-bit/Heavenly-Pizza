@@ -1,5 +1,7 @@
 // Lists the food photos that exist, so the menu shows them without code changes.
-import { readdirSync, statSync, writeFileSync } from "node:fs";
+// The ?v= part follows the file's content, so a replaced photo is never served from an old cache.
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = "public";
@@ -10,7 +12,8 @@ const walk = (dir) => {
     if (statSync(path).isDirectory()) walk(path);
     else if (/\.(jpe?g|png|webp|avif)$/i.test(name)) {
       const url = "/" + relative(root, path).split("\\").join("/");
-      found[url.replace(/\.[^.]+$/, "")] = url;
+      const v = createHash("sha1").update(readFileSync(path)).digest("hex").slice(0, 8);
+      found[url.replace(/\.[^.]+$/, "")] = `${url}?v=${v}`;
     }
   }
 };

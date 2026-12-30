@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
+import { menuPhoto as m } from "@/data/menu";
 import Dialog from "./Dialog";
 
-const m = (p: string) => `/images/menu/${p}.webp`;
 const SHOTS: { src: string; alt: string; span: string; video?: string }[] = [
   { src: "/images/gallery/heavenly-pizza-galle-entrance.webp", alt: "The entrance and counter of Heavenly Pizza in Galle at night", span: "col-span-2 row-span-2" },
   { src: "/images/gallery/heavenly-pizza-garden-seating.webp", alt: "Garden benches under a lit tree", span: "row-span-2" },

@@ -19,7 +19,7 @@ function Card({ item, list }: { item: MenuItem; list: boolean }) {
     <li className="card-in">
       <button type="button" onClick={() => setDetail({ slug: item.slug })} aria-label={`${item.name}, ${priceLabel(item)}. ${item.options || item.addons ? "Customize and order" : "View details"}`}
         className={`group flex h-full w-full overflow-hidden rounded-card border border-charcoal/10 bg-white text-left transition duration-300 ease-out hover:border-charcoal/20 hover:shadow-lift ${list ? "flex-row" : "flex-col"}`}>
-        <span className={`relative block shrink-0 overflow-hidden ${list ? "w-28 self-stretch sm:w-36" : "aspect-[4/3] w-full"}`}>
+        <span className={`relative block shrink-0 overflow-hidden ${list ? "w-28 self-stretch sm:w-36" : "aspect-square w-full"}`}>
           <Food item={item} sizes={list ? "144px" : "(min-width:1280px) 320px, (min-width:768px) 33vw, 50vw"} className="zoom" />
         </span>
         <span className={`flex flex-1 flex-col p-3 sm:p-4 ${list ? "min-h-[104px] justify-center" : ""}`}>

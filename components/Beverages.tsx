@@ -30,7 +30,7 @@ export default function Beverages() {
           return (
             <li key={slug} className="w-[62vw] shrink-0 snap-start sm:w-[270px] lg:w-[310px]">
               <button type="button" onClick={() => setDetail({ slug })} className="group block w-full text-left">
-                <span className="relative block aspect-[3/4] overflow-hidden rounded-feature bg-[#DDD0BD]"><Food item={item} sizes="420px" className="zoom" /></span>
+                <span className="relative block aspect-[3/4] overflow-hidden rounded-feature bg-charcoal"><Food item={item} sizes="420px" className="zoom" /></span>
                 <span className="mt-3 flex items-baseline justify-between gap-3"><span className="font-serif text-[19px] font-semibold">{item.name}</span><span className="whitespace-nowrap font-semibold text-burgundy">{priceLabel(item)}</span></span>
               </button>
             </li>

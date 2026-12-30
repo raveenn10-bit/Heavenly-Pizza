@@ -1,6 +1,6 @@
 # Food photos
 
-Save each photo with the exact name below (.jpg, .png or .webp), then deploy. The site finds it by itself. Landscape 4:3, at least 1200 px wide, works best.
+Save each photo with the exact name below (.jpg, .png or .webp), then deploy. The site finds it by itself. Square, at least 1100 px, works best.
 
 ## public/images/menu/pizza/premium/
 
@@ -115,20 +115,13 @@ Save each photo with the exact name below (.jpg, .png or .webp), then deploy. Th
 
 ## public/images/menu/soft-drinks/
 
-- [ ] `coca-cola.jpg` (Coca Cola)
-- [ ] `sprite.jpg` (Sprite)
-- [ ] `pepsi.jpg` (Pepsi)
-- [ ] `water-bottle-1l.jpg` (Water Bottle 1L)
+- [x] `coca-cola.jpg` (Coca Cola)
+- [x] `sprite.jpg` (Sprite)
+- [x] `pepsi.jpg` (Pepsi)
+- [x] `water-bottle-1l.jpg` (Water Bottle 1L)
 
 ## public/images/menu/desserts/
 
-- [ ] `ice-cream.jpg` (Ice Cream)
+- [x] `ice-cream.jpg` (Ice Cream)
 - [x] `lava-cake.jpg` (Lava Cake)
 
-# Prompts for the five missing photos
-
-Shared style: realistic food photography, 4:3 landscape, warm ivory stone surface, soft window light from the left, no text, no logos, no hands.
-
-- **ice-cream**: two scoops of ice cream in a clear glass dessert bowl, light frost on the glass.
-- **coca-cola**, **sprite**, **pepsi**: photograph the real bottle or can sold in the restaurant. Do not generate branded packaging.
-- **water-bottle-1l**: photograph the real one litre bottle sold in the restaurant.

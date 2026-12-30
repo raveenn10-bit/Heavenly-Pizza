@@ -670,6 +670,9 @@ export const MENU: MenuItem[] = [
 
 const images = availableImages as Record<string, string>;
 
+/** A food photo by its path under images/menu, such as "burgers/chicken-burger" */
+export const menuPhoto = (path: string) => images[`/images/menu/${path}`] ?? `/images/menu/${path}.webp`;
+
 /** The photo of an item, matching the chosen rice type or portion when there is one */
 export const itemPhoto = (item: MenuItem, option?: MenuOption): string | undefined => {
   if (option?.label.startsWith("Keeri Samba")) return images[`${item.image}-keeri-samba`] ?? images[item.image];
