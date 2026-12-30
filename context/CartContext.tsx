@@ -39,7 +39,7 @@ export interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const INITIAL_CART: CartItem[] = [
-  { id: "heavenly-mix", name: "Heavenly Mix Pizza (Large)", price: 2100, qty: 1 }
+  { id: "heavenly-mix|Large", name: "Heavenly Mix Pizza (Large)", price: 2700, qty: 1 }
 ];
 
 export function CartProvider({ children }: { children: ReactNode }) {

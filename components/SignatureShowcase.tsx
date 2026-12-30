@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { cartLine, getMenuItem, priceLabel } from "@/data/menuData";
 import { use3DTilt } from "@/hooks/use3DTilt";
 
 export default function SignatureShowcase() {
@@ -300,7 +301,7 @@ export default function SignatureShowcase() {
                 Chef&apos;s Signature Bestseller
               </span>
               <span className="px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-ember-500 text-white text-[11px] sm:text-xs font-bold shadow-md">
-                LKR 2,100
+                {priceLabel(getMenuItem("heavenly-mix"))}
               </span>
             </div>
 
@@ -340,7 +341,8 @@ export default function SignatureShowcase() {
                 data-depth-add="heavenly-mix"
                 onClick={(e) => {
                   e.stopPropagation();
-                  addToCart("heavenly-mix", "Heavenly Mix Pizza", 2100);
+                  const line = cartLine(getMenuItem("heavenly-mix"));
+                  addToCart(line.id, line.name, line.price);
                 }}
                 className="shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-ember-500 hover:bg-ember-600 active:scale-95 text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-md transition"
               >
@@ -363,7 +365,7 @@ export default function SignatureShowcase() {
                 Southern Island Fire
               </span>
               <span className="px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-amber-500 text-obsidian-950 text-[11px] sm:text-xs font-bold shadow-md">
-                LKR 1,750
+                {priceLabel(getMenuItem("devilled-supreme"))}
               </span>
             </div>
 
@@ -400,7 +402,8 @@ export default function SignatureShowcase() {
                 data-depth-add="devilled-supreme"
                 onClick={(e) => {
                   e.stopPropagation();
-                  addToCart("devilled-supreme", "Devilled Chicken Supreme Pizza", 1750);
+                  const line = cartLine(getMenuItem("devilled-supreme"));
+                  addToCart(line.id, line.name, line.price);
                 }}
                 className="shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-ember-500 hover:bg-ember-600 active:scale-95 text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-md transition"
               >
@@ -423,7 +426,7 @@ export default function SignatureShowcase() {
                 Oven-Baked Heritage
               </span>
               <span className="px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-ember-500 text-white text-[11px] sm:text-xs font-bold shadow-md">
-                LKR 1,450
+                {priceLabel(getMenuItem("heavenly-lasagna"))}
               </span>
             </div>
 
@@ -460,7 +463,8 @@ export default function SignatureShowcase() {
                 data-depth-add="heavenly-lasagna"
                 onClick={(e) => {
                   e.stopPropagation();
-                  addToCart("heavenly-lasagna", "Heavenly Baked Chicken Lasagna", 1450);
+                  const line = cartLine(getMenuItem("heavenly-lasagna"));
+                  addToCart(line.id, line.name, line.price);
                 }}
                 className="shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-ember-500 hover:bg-ember-600 active:scale-95 text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-md transition"
               >
@@ -483,7 +487,7 @@ export default function SignatureShowcase() {
                 Galle Crispy Duo
               </span>
               <span className="px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-amber-500 text-obsidian-950 text-[11px] sm:text-xs font-bold shadow-md">
-                LKR 680 – 750
+                {priceLabel(getMenuItem("crispy-chicken-burger"))}
               </span>
             </div>
 
@@ -520,7 +524,8 @@ export default function SignatureShowcase() {
                 data-depth-add="crispy-chicken-burger"
                 onClick={(e) => {
                   e.stopPropagation();
-                  addToCart("crispy-chicken-burger", "Golden Crispy Chicken Burger", 680);
+                  const line = cartLine(getMenuItem("crispy-chicken-burger"));
+                  addToCart(line.id, line.name, line.price);
                 }}
                 className="shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-ember-500 hover:bg-ember-600 active:scale-95 text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-md transition"
               >

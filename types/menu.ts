@@ -3,22 +3,36 @@ export type MenuCategory =
   | "premium-supreme"
   | "deluxe-classic"
   | "pasta-lasagna"
+  | "kottu"
   | "burgers-chicken"
   | "fried-rice"
-  | "bites-drinks";
+  | "bites"
+  | "drinks"
+  | "desserts";
 
 export type DietaryTag = "all" | "popular" | "spicy" | "seafood" | "budget";
+
+/** A size, rice type or flavour the guest must pick, with its own price */
+export interface MenuOption {
+  label: string;
+  price: number;
+}
 
 export interface MenuItem {
   id: string;
   name: string;
   category: MenuCategory;
   tier: string;
+  /** Lowest price; equals the first option when options exist */
   price: number;
+  options?: MenuOption[];
+  /** Optional paid extras */
+  addons?: MenuOption[];
   desc: string;
   tags: string[];
   badge: string;
-  img: string;
+  /** Omitted when there is no real photo of the dish yet */
+  img?: string;
 }
 
 export interface CartItem {

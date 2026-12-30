@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { MENU_ITEMS } from "@/data/menuData";
+import { MENU_ITEMS, cartLine, formatLKR, priceLabel } from "@/data/menuData";
 import { MenuItem, MenuCategory, DietaryTag } from "@/types/menu";
+import { MenuItemChoices, MenuItemMedia, useMenuSelection } from "@/components/MenuItemParts";
 import { useCart } from "@/context/CartContext";
 import { use3DTilt } from "@/hooks/use3DTilt";
 
-function formatLKR(num: number): string {
-  return "LKR " + Number(num).toLocaleString("en-LK");
-}
+type CartLine = ReturnType<typeof cartLine>;
 
 function MenuCard({
   item,
@@ -16,10 +15,12 @@ function MenuCard({
   isCarousel = false,
 }: {
   item: MenuItem;
-  onAddToCart: (item: MenuItem) => void;
+  onAddToCart: (line: CartLine) => void;
   isCarousel?: boolean;
 }) {
-  const cardRef = use3DTilt<HTMLElement>();
+  // No tilt here: the card moving under the cursor made clicks miss its buttons
+  const cardRef = use3DTilt<HTMLElement>({ disabled: true });
+  const selection = useMenuSelection(item);
 
   return (
     <article
@@ -33,17 +34,13 @@ function MenuCard({
       <div className="depth-glare absolute inset-0 rounded-2xl sm:rounded-3xl z-30 pointer-events-none" />
       <div>
         <div className="depth-layer-img relative h-48 sm:h-52 overflow-hidden border-b border-white/10">
-          <img
-            src={item.img}
-            alt={item.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-          />
+          <MenuItemMedia item={item} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
           <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-transparent to-transparent" />
           <span className="depth-layer-mid absolute top-3 left-3 px-3 py-1 rounded-full bg-obsidian-950/85 backdrop-blur-md border border-white/10 text-[11px] font-medium text-amber-300">
             {item.badge}
           </span>
           <span className="depth-layer-mid absolute bottom-3 right-3 px-2.5 sm:px-3 py-1 rounded-xl bg-obsidian-950/90 backdrop-blur-md border border-gold-500/30 text-gold-400 font-bold text-xs sm:text-sm shrink-0 whitespace-nowrap">
-            {formatLKR(item.price)}
+            {priceLabel(item)}
           </span>
         </div>
         <div className="depth-layer-mid p-4 sm:p-5">
@@ -58,16 +55,17 @@ function MenuCard({
           </p>
         </div>
       </div>
-      <div className="depth-layer-front px-4 sm:px-5 pb-4 sm:pb-5 pt-2 flex items-center justify-between gap-3 relative z-20">
+      <div className="depth-layer-front px-4 sm:px-5 pb-4 sm:pb-5 pt-2 relative z-20">
+        <MenuItemChoices item={item} selection={selection} />
         <button
           type="button"
           data-add-id={item.id}
-          onClick={() => onAddToCart(item)}
+          onClick={() => onAddToCart(selection.line)}
           className="add-to-cart-btn w-full py-2.5 px-3 sm:px-4 rounded-xl bg-white/5 hover:bg-ember-500 text-stone-200 hover:text-white font-semibold text-xs transition flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 border border-white/10 hover:border-ember-500 shadow-sm"
         >
           <span>Add to Order</span>
           <span className="text-amber-300/90 group-hover:text-white font-bold whitespace-nowrap">
-            &middot; {formatLKR(item.price)}
+            &middot; {formatLKR(selection.line.price)}
           </span>
         </button>
       </div>
@@ -118,13 +116,15 @@ export default function MenuExplorer() {
     return MENU_ITEMS.filter((item) => {
       const matchesCat = activeCategory === "all" || item.category === activeCategory;
       const matchesTag =
-        activeTagFilter === "all" || item.tags.includes(activeTagFilter);
+        activeTagFilter === "all" ||
+        (activeTagFilter === "budget" ? item.price <= 1250 : item.tags.includes(activeTagFilter));
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.desc.toLowerCase().includes(q) ||
-        item.tier.toLowerCase().includes(q);
+        item.tier.toLowerCase().includes(q) ||
+        item.options?.some((o) => o.label.toLowerCase().includes(q));
       return matchesCat && matchesTag && matchesSearch;
     });
   }, [activeCategory, activeTagFilter, searchQuery]);
@@ -208,13 +208,16 @@ export default function MenuExplorer() {
   };
 
   const categories: { key: MenuCategory; label: string }[] = [
-    { key: "all", label: "All Items (27)" },
+    { key: "all", label: "All Items" },
     { key: "premium-supreme", label: "Premium & Supreme Pizzas" },
     { key: "deluxe-classic", label: "Deluxe & Classic Pizzas" },
     { key: "pasta-lasagna", label: "Lasagna & Pastas" },
+    { key: "kottu", label: "Cheese Kottu" },
     { key: "burgers-chicken", label: "Burgers & Crispy Chicken" },
-    { key: "fried-rice", label: "Basmati Wok Rice" },
-    { key: "bites-drinks", label: "Boba & Sides" },
+    { key: "fried-rice", label: "Fried Rice" },
+    { key: "bites", label: "Bites" },
+    { key: "drinks", label: "Drinks" },
+    { key: "desserts", label: "Desserts" },
   ];
 
   return (

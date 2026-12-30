@@ -2,12 +2,15 @@
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
-import { MENU_ITEMS, formatLKR } from "@/data/menuData";
+import { MENU_ITEMS, cartLine, formatLKR, priceLabel } from "@/data/menuData";
 import { MenuItem, MenuCategory } from "@/types/menu";
+import { MenuItemChoices, MenuItemMedia, useMenuSelection } from "@/components/MenuItemParts";
 import { useCart } from "@/context/CartContext";
 import { use3DTilt } from "@/hooks/use3DTilt";
 
 type DietaryFilterOption = "all" | "popular" | "spicy" | "seafood" | "under-1250";
+
+type CartLine = ReturnType<typeof cartLine>;
 
 interface CategoryTab {
   key: MenuCategory;
@@ -19,9 +22,12 @@ const CATEGORIES: CategoryTab[] = [
   { key: "premium-supreme", label: "Premium Supreme" },
   { key: "deluxe-classic", label: "Deluxe Classics" },
   { key: "pasta-lasagna", label: "Pasta & Lasagna" },
+  { key: "kottu", label: "Cheese Kottu" },
   { key: "burgers-chicken", label: "Burgers & Chicken" },
   { key: "fried-rice", label: "Fried Rice" },
-  { key: "bites-drinks", label: "Bites & Boba Drinks" },
+  { key: "bites", label: "Bites" },
+  { key: "drinks", label: "Drinks" },
+  { key: "desserts", label: "Desserts" },
 ];
 
 const DIETARY_OPTIONS: { value: DietaryFilterOption; label: string }[] = [
@@ -98,9 +104,11 @@ function MenuCardItem({
   onAddToCart,
 }: {
   item: MenuItem;
-  onAddToCart: (item: MenuItem) => void;
+  onAddToCart: (line: CartLine) => void;
 }) {
-  const cardRef = use3DTilt<HTMLElement>({ maxTilt: 7, scale: 1.02 });
+  // No tilt here: the card moving under the cursor made clicks miss its buttons
+  const cardRef = use3DTilt<HTMLElement>({ disabled: true });
+  const selection = useMenuSelection(item);
   const dietaryBadges = getCardDietaryBadges(item);
 
   return (
@@ -113,12 +121,7 @@ function MenuCardItem({
       <div>
         {/* Card Image Container with Hover Zoom & Floating Badges */}
         <div className="depth-layer-img relative h-56 sm:h-64 overflow-hidden border-b border-white/10 bg-obsidian-900">
-          <img
-            src={item.img}
-            alt={item.name}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-          />
+          <MenuItemMedia item={item} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#070606] via-transparent to-transparent opacity-90" />
 
           {/* Top-Left Category/Specialty Badge */}
@@ -128,7 +131,7 @@ function MenuCardItem({
 
           {/* Bottom-Right Price Badge */}
           <span className="depth-layer-mid absolute bottom-3.5 right-3.5 px-3 py-1.5 rounded-xl bg-obsidian-950/90 backdrop-blur-md border border-gold-500/40 text-gold-400 font-bold text-xs sm:text-sm tracking-wide shadow-md">
-            {formatLKR(item.price)}
+            {priceLabel(item)}
           </span>
         </div>
 
@@ -167,9 +170,10 @@ function MenuCardItem({
 
       {/* Card Action Footer with Add to Order Tray Button */}
       <div className="depth-layer-front px-5 sm:px-6 pb-5 sm:pb-6 pt-2 relative z-20">
+        <MenuItemChoices item={item} selection={selection} />
         <button
           type="button"
-          onClick={() => onAddToCart(item)}
+          onClick={() => onAddToCart(selection.line)}
           className="w-full py-3 px-3 sm:px-4 rounded-xl bg-white/5 hover:bg-ember-500 text-stone-200 hover:text-white font-semibold text-xs sm:text-sm transition-all duration-300 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 border border-white/10 hover:border-ember-500 shadow-sm active:scale-95 group/btn"
         >
           <span className="text-base font-bold leading-none text-ember-400 group-hover/btn:text-white transition-transform group-hover/btn:scale-125 duration-300">
@@ -177,7 +181,7 @@ function MenuCardItem({
           </span>
           <span className="whitespace-nowrap">Add to Order Tray</span>
           <span className="text-stone-400 group-hover/btn:text-white/80 font-normal whitespace-nowrap">
-            &middot; {formatLKR(item.price)}
+            &middot; {formatLKR(selection.line.price)}
           </span>
         </button>
       </div>
@@ -264,6 +268,7 @@ export default function MenuPage() {
         item.name.toLowerCase().includes(q) ||
         item.desc.toLowerCase().includes(q) ||
         item.tier.toLowerCase().includes(q) ||
+        item.options?.some((o) => o.label.toLowerCase().includes(q)) ||
         item.badge.toLowerCase().includes(q) ||
         item.tags.some((tag) => tag.toLowerCase().includes(q));
 
@@ -302,7 +307,7 @@ export default function MenuPage() {
             </span>
           </h1>
           <p className="text-sm sm:text-base text-stone-300/90 leading-relaxed font-sans max-w-2xl mx-auto">
-            Explore our full 27-item culinary collection crafted with genuine Sri Lankan spices, artisanal crusts, and imported Italian mozzarella in Kahaduwawattha, Galle.
+            Explore our full menu, crafted with genuine Sri Lankan spices, artisanal crusts, and imported Italian mozzarella in Kahaduwawattha, Galle. All prices are subject to a 10% service charge.
           </p>
         </header>
 

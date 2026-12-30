@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, FormEvent } from "react";
+import { getMenuItem, priceLabel } from "@/data/menuData";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -224,7 +225,7 @@ export default function Footer() {
                   className="hover:text-ember-400 transition flex items-center gap-1.5"
                 >
                   <span className="text-ember-500">→</span>
-                  <span>Full Menu (27)</span>
+                  <span>Full Menu</span>
                 </Link>
               </li>
               <li>
@@ -265,23 +266,23 @@ export default function Footer() {
             <ul className="space-y-2 text-xs sm:text-sm text-stone-400">
               <li className="flex items-center justify-between border-b border-white/5 pb-1">
                 <span className="text-stone-200">Heavenly Mix</span>
-                <span className="text-gold-400 font-semibold">LKR 2,100</span>
+                <span className="text-gold-400 font-semibold">{priceLabel(getMenuItem("heavenly-mix"))}</span>
               </li>
               <li className="flex items-center justify-between border-b border-white/5 pb-1">
-                <span className="text-stone-200">Seafood Supreme</span>
-                <span className="text-gold-400 font-semibold">LKR 1,900</span>
+                <span className="text-stone-200">Seafood Pizza</span>
+                <span className="text-gold-400 font-semibold">{priceLabel(getMenuItem("seafood-pizza"))}</span>
               </li>
               <li className="flex items-center justify-between border-b border-white/5 pb-1">
                 <span className="text-stone-200">Devilled &amp; Nai Miris</span>
-                <span className="text-gold-400 font-semibold">LKR 1,750</span>
+                <span className="text-gold-400 font-semibold">{priceLabel(getMenuItem("devilled-supreme"))}</span>
               </li>
               <li className="flex items-center justify-between border-b border-white/5 pb-1">
                 <span className="text-stone-200">Baked Lasagna</span>
-                <span className="text-gold-400 font-semibold">LKR 1,450</span>
+                <span className="text-gold-400 font-semibold">{priceLabel(getMenuItem("heavenly-lasagna"))}</span>
               </li>
               <li className="flex items-center justify-between">
                 <span className="text-stone-200">Crispy Chicken Burger</span>
-                <span className="text-gold-400 font-semibold">LKR 680</span>
+                <span className="text-gold-400 font-semibold">{priceLabel(getMenuItem("crispy-chicken-burger"))}</span>
               </li>
             </ul>
           </div>

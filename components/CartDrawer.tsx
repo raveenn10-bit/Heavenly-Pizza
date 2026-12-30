@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { formatLKR } from "@/data/menuData";
+import { SERVICE_CHARGE_RATE, formatLKR } from "@/data/menuData";
 import { OrderMode } from "@/types/menu";
 
 export default function CartDrawer() {
@@ -24,6 +24,9 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
+  const serviceCharge = Math.round(cartSubtotal * SERVICE_CHARGE_RATE);
+  const total = cartSubtotal + serviceCharge;
+
   const handleSendWhatsAppOrder = () => {
     if (cart.length === 0) {
       showToast("Please add at least one item to your order first!");
@@ -31,7 +34,6 @@ export default function CartDrawer() {
     }
     const custName = customerName.trim() || "Valued Guest";
     const custNote = customerNote.trim() || "None";
-    const total = cartSubtotal;
     const lines = cart
       .map((i) => `• ${i.qty}x ${i.name} — ${formatLKR(i.price * i.qty)}`)
       .join("\n");
@@ -43,6 +45,8 @@ export default function CartDrawer() {
       `--------------------------\n` +
       `${lines}\n` +
       `--------------------------\n` +
+      `Subtotal: ${formatLKR(cartSubtotal)}\n` +
+      `Service charge (10%): ${formatLKR(serviceCharge)}\n` +
       `*TOTAL ESTIMATE: ${formatLKR(total)}*\n` +
       `Notes / Address: ${custNote}\n` +
       `Location: Baddegama Rd, Kahaduwawattha, Galle (071 111 8989)`;
@@ -116,7 +120,7 @@ export default function CartDrawer() {
                   className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-obsidian-950 border border-white/10"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-white truncate">
+                    <div className="text-xs font-bold text-white">
                       {item.name}
                     </div>
                     <div className="text-[11px] text-gold-400 font-semibold">
@@ -176,10 +180,14 @@ export default function CartDrawer() {
               <span>Subtotal</span>
               <span id="cartSubtotalText">{formatLKR(cartSubtotal)}</span>
             </div>
+            <div className="flex justify-between text-stone-400">
+              <span>Service charge (10%)</span>
+              <span>{formatLKR(serviceCharge)}</span>
+            </div>
             <div className="flex justify-between text-base font-bold text-white pt-1">
               <span>Total Estimate</span>
               <span id="cartTotalText" className="text-gold-400">
-                {formatLKR(cartSubtotal)}
+                {formatLKR(total)}
               </span>
             </div>
           </div>

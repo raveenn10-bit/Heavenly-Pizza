@@ -129,13 +129,13 @@ const TOPPINGS: ToppingOption[] = [
   {
     id: "top-devilled-chicken",
     name: "Devilled Chicken",
-    price: 200,
+    price: 300,
     category: "meat-seafood",
   },
   {
     id: "top-tandoori-chicken",
     name: "Tandoori Chicken",
-    price: 200,
+    price: 300,
     category: "meat-seafood",
   },
   {
@@ -147,13 +147,13 @@ const TOPPINGS: ToppingOption[] = [
   {
     id: "top-salami-sausage",
     name: "Salami & Sausage",
-    price: 180,
+    price: 300,
     category: "meat-seafood",
   },
   {
     id: "top-extra-mozzarella",
     name: "Extra Mozzarella",
-    price: 250,
+    price: 300,
     category: "cheese-veggies",
   },
   {

@@ -105,12 +105,12 @@ const SPICES: SpiceOption[] = [
 const TOPPINGS: ToppingOption[] = [
   {
     name: "Devilled Chicken",
-    price: 200,
+    price: 300,
     label: "Devilled Roast Chicken",
   },
   {
     name: "Tandoori Chicken",
-    price: 200,
+    price: 300,
     label: "Smoky Tandoori Chicken",
   },
   {
@@ -120,12 +120,12 @@ const TOPPINGS: ToppingOption[] = [
   },
   {
     name: "Chicken Salami & Sausage",
-    price: 180,
+    price: 300,
     label: "Chicken Salami & Sausage",
   },
   {
     name: "Extra Mozzarella Cheese",
-    price: 250,
+    price: 300,
     label: "Extra Molten Mozzarella",
   },
   {
@@ -159,7 +159,7 @@ export default function SliceStudio() {
   const [selectedCrust, setSelectedCrust] = useState<CrustOption>(CRUSTS[0]);
   const [selectedSpice, setSelectedSpice] = useState<SpiceOption>(SPICES[1]);
   const [selectedToppings, setSelectedToppings] = useState<CustomTopping[]>([
-    { name: "Devilled Chicken", price: 200 },
+    { name: "Devilled Chicken", price: 300 },
     { name: "Caramelized Onion & Corn", price: 0 },
   ]);
 

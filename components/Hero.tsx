@@ -5,6 +5,10 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCart } from "@/context/CartContext";
+import { cartLine, formatLKR, getMenuItem } from "@/data/menuData";
+
+const MIX = cartLine(getMenuItem("heavenly-mix"));
+const DEVILLED = cartLine(getMenuItem("devilled-supreme"));
 import EmberCanvas from "@/components/EmberCanvas";
 
 export default function Hero() {
@@ -231,18 +235,18 @@ export default function Hero() {
                 <button
                   type="button"
                   data-quick-add="heavenly-mix"
-                  onClick={() => addToCart("heavenly-mix", "Heavenly Mix Pizza", 2100)}
+                  onClick={() => addToCart(MIX.id, MIX.name, MIX.price)}
                   className="flex-1 py-2.5 px-3 rounded-xl bg-ember-500 hover:bg-ember-600 text-white font-semibold text-xs transition shadow-sm"
                 >
-                  + Add Mix (LKR 2,100)
+                  + Add Medium Mix ({formatLKR(MIX.price)})
                 </button>
                 <button
                   type="button"
                   data-quick-add="devilled-supreme"
-                  onClick={() => addToCart("devilled-supreme", "Devilled Chicken Supreme Pizza", 1750)}
+                  onClick={() => addToCart(DEVILLED.id, DEVILLED.name, DEVILLED.price)}
                   className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-medium text-xs transition border border-white/10"
                 >
-                  + Devilled (1,750)
+                  + Devilled ({DEVILLED.price.toLocaleString("en-LK")})
                 </button>
               </div>
             </div>
