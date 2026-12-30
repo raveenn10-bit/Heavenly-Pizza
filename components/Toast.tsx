@@ -1,34 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
+import { Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
 export default function Toast() {
-  const { toastMessage } = useCart();
-  const toastRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (toastMessage && toastRef.current) {
-      if (typeof window !== "undefined" && gsap) {
-        gsap.fromTo(
-          toastRef.current,
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }
-        );
-      }
-    }
-  }, [toastMessage]);
-
-  if (!toastMessage) return null;
-
+  const { toast } = useCart();
   return (
-    <div
-      id="toastBanner"
-      ref={toastRef}
-      className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-obsidian-900 border border-ember-500 text-white text-xs font-semibold shadow-2xl ember-glow"
-    >
-      {toastMessage}
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(78px+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 md:bottom-8">
+      {toast && <p key={toast} className="card-in flex items-center gap-2 rounded-full bg-charcoal px-5 py-3 text-[14px] font-semibold text-white shadow-lift"><Check size={17} className="text-gold" />{toast}</p>}
     </div>
   );
 }

@@ -1,64 +1,37 @@
-import type { Metadata } from "next";
-import { Inter, Playfair_Display, Cinzel } from "next/font/google";
-import "./globals.css";
-import { CartProvider } from "@/context/CartContext";
-import ScrollProgressBar from "@/components/ScrollProgressBar";
-import Header from "@/components/Header";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { ReactNode } from "react";
 import CartDrawer from "@/components/CartDrawer";
-import ConfirmationModal from "@/components/ConfirmationModal";
-import Toast from "@/components/Toast";
 import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import ItemDialog from "@/components/ItemDialog";
+import Motion from "@/components/Motion";
+import Toast from "@/components/Toast";
+import { CartProvider } from "@/context/CartContext";
+import { SITE } from "@/data/site";
+import { JsonLd, meta, restaurant } from "@/lib/seo";
+import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
+const manrope = localFont({ src: "./fonts/manrope.woff2", weight: "200 800", variable: "--font-manrope", display: "swap" });
+const playfair = localFont({ src: [{ path: "./fonts/playfair.woff2", weight: "400 900", style: "normal" }, { path: "./fonts/playfair-italic.woff2", weight: "400 900", style: "italic" }], variable: "--font-playfair", display: "swap", adjustFontFallback: "Times New Roman" });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
+export const metadata: Metadata = { ...meta("/", "Heavenly Pizza | Pizza Restaurant in Galle, Sri Lanka", "Pizza, burgers, cheese kottu, fried rice and mocktails on Kithulampitiya Road, Galle. See the menu, build your own pizza, order on WhatsApp or reserve a table."), metadataBase: new URL(SITE.url) };
+export const viewport: Viewport = { themeColor: "#211C18", viewportFit: "cover" };
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
-
-export const metadata: Metadata = {
-  metadataBase: new URL("https://heavenlypizza.vercel.app"),
-  title: "Heavenly Pizza — Galle | A Little Slice of Heaven",
-  description:
-    "Crafting Galle's favourite artisanal wood-fired style pizzas, bubbling baked lasagna, crispy golden chicken burgers, and chilled boba drinks in a cozy starlit garden setting.",
-  openGraph: {
-    title: "Heavenly Pizza — Galle | A Little Slice of Heaven",
-    description:
-      "Crafting Galle's favourite artisanal wood-fired style pizzas, bubbling baked lasagna, crispy golden chicken burgers, and chilled boba drinks in a cozy starlit garden setting.",
-    images: ["/assets/heavenly-mix-pizza.jpg"],
-  },
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body
-        className={`${inter.variable} ${playfair.variable} ${cinzel.variable} font-sans selection:bg-ember-500 selection:text-white bg-[#070606] text-[#f5f2eb] overflow-x-hidden`}
-      >
+    <html lang="en" id="top" data-scroll-behavior="smooth" className={`${manrope.variable} ${playfair.variable}`}>
+      <body>
         <CartProvider>
-          <ScrollProgressBar />
           <Header />
-          <main>{children}</main>
+          <main id="main">{children}</main>
           <Footer />
+          <ItemDialog />
           <CartDrawer />
-          <ConfirmationModal />
           <Toast />
+          <Motion />
         </CartProvider>
+        <JsonLd data={restaurant} />
       </body>
     </html>
   );

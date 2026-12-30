@@ -1,271 +1,90 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { ArrowDown } from "lucide-react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useCart } from "@/context/CartContext";
-import { cartLine, formatLKR, getMenuItem } from "@/data/menuData";
+import { SITE } from "@/data/site";
 
-const MIX = cartLine(getMenuItem("heavenly-mix"));
-const DEVILLED = cartLine(getMenuItem("devilled-supreme"));
-import EmberCanvas from "@/components/EmberCanvas";
+/** Slow embers over the photograph. Stops when off screen. */
+function Embers() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current!;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const g = c.getContext("2d")!;
+    let raf = 0;
+    const size = () => { c.width = c.clientWidth; c.height = c.clientHeight; };
+    size();
+    const bits = Array.from({ length: innerWidth < 768 ? 14 : 30 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.5, v: 0.0005 + Math.random() * 0.0011, p: Math.random() * 6 }));
+    const draw = (t: number) => {
+      g.clearRect(0, 0, c.width, c.height);
+      for (const b of bits) {
+        b.y -= b.v;
+        if (b.y < -0.02) { b.y = 1.02; b.x = Math.random(); }
+        g.globalAlpha = 0.65 * Math.max(0, Math.sin(b.y * 3.14)) * (0.6 + 0.4 * Math.sin(t / 400 + b.p));
+        g.fillStyle = "#F0A35A";
+        g.beginPath();
+        g.arc((b.x + Math.sin(t / 2600 + b.p) * 0.012) * c.width, b.y * c.height, b.r, 0, 7);
+        g.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) raf = requestAnimationFrame(draw); });
+    io.observe(c);
+    addEventListener("resize", size);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener("resize", size); };
+  }, []);
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />;
+}
 
 export default function Hero() {
-  const { addToCart } = useCart();
-  const sectionRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
+  const root = useRef<HTMLElement>(null);
+  const photo = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
-
-    // Auto-play video smoothly
-    if (videoRef.current) {
-      const playPromise = videoRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {});
-      }
-    }
-
-    const ctx = gsap.context(() => {
-      // Hero Entrance Staggered Typography
-      const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      heroTl
-        .fromTo(
-          "#heroBadgeText",
-          { opacity: 0, y: 15 },
-          { opacity: 1, y: 0, duration: 0.6 }
-        )
-        .fromTo(
-          ["#heroTitleLine1", "#heroTitleLine2"],
-          { opacity: 0, y: 45, rotateX: -45, transformOrigin: "50% 100%" },
-          {
-            opacity: 1,
-            y: 0,
-            rotateX: 0,
-            duration: 0.9,
-            stagger: 0.16,
-            ease: "back.out(1.4)",
-          },
-          "-=0.3"
-        )
-        .fromTo(
-          "#heroSubtitle",
-          { opacity: 0, y: 22 },
-          { opacity: 1, y: 0, duration: 0.7 },
-          "-=0.45"
-        )
-        .fromTo(
-          "#heroCtaRow",
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.6 },
-          "-=0.4"
-        )
-        .fromTo(
-          "#heroMagicCallout",
-          { opacity: 0, x: -20 },
-          { opacity: 1, x: 0, duration: 0.6 },
-          "-=0.35"
-        )
-        .fromTo(
-          "#heroCircleBadge",
-          { opacity: 0, scale: 0.8, rotate: -20 },
-          {
-            opacity: 1,
-            scale: 1,
-            rotate: -6,
-            duration: 0.9,
-            ease: "power2.out",
-          },
-          "-=0.5"
-        );
-
-      // Hero Background Video Parallax on Scroll
-      gsap.to("#heroBgVideo", {
-        yPercent: 16,
-        scale: 1.12,
-        opacity: 0.4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#heroSection",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
+    const mm = gsap.matchMedia(root);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.timeline({ defaults: { ease: "power4.out" } })
+        .from("[data-word]", { yPercent: 115, rotate: 3, duration: 1.2, stagger: 0.09 }, 0.1)
+        .from("[data-in]", { y: 22, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 0.55);
+      gsap.fromTo(photo.current, { scale: 1.12 }, { scale: 1.03, duration: 2.6, ease: "power3.out" });
+      gsap.to("[data-arrow]", { y: 7, repeat: -1, yoyo: true, duration: 1.1, ease: "sine.inOut" });
+    });
+    mm.add("(prefers-reduced-motion: no-preference) and (hover: hover)", () => {
+      const x = gsap.quickTo(photo.current, "x", { duration: 1.4, ease: "power3" });
+      const y = gsap.quickTo(photo.current, "y", { duration: 1.4, ease: "power3" });
+      const move = (e: PointerEvent) => { x((e.clientX / innerWidth - 0.5) * -22); y((e.clientY / innerHeight - 0.5) * -14); };
+      addEventListener("pointermove", move);
+      return () => removeEventListener("pointermove", move);
+    });
+    return () => mm.revert();
   }, []);
-
-  const handleScrollToSignature = () => {
-    const target = document.getElementById("signatureShowcaseSection");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   return (
-    <section
-      ref={sectionRef}
-      id="heroSection"
-      className="relative min-h-[92vh] flex flex-col justify-between overflow-hidden"
-    >
-      {/* Full-Bleed Background Video */}
-      <div id="heroVideoWrapper" className="absolute inset-0 z-0 overflow-hidden">
-        <video
-          ref={videoRef}
-          id="heroBgVideo"
-          src="/assets/hero-video.mp4"
-          poster="/assets/heavenly-mix-pizza.jpg"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover object-center scale-105 will-change-transform"
-        />
-        <div className="absolute inset-0 hero-cinematic-vignette" />
+    <section ref={root} className="relative flex min-h-[620px] flex-col justify-end overflow-hidden bg-[#0D0A09] text-white [height:calc(100svh-62px)] md:h-[100svh]">
+      <div ref={photo} className="absolute inset-0">
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/images/hero/pizza-cheese-pull-mobile.webp" />
+          <img src="/images/hero/pizza-cheese-pull.webp" alt="A slice of pizza lifted from the board, trailing melted cheese" fetchPriority="high" className="h-[72%] w-full object-cover object-[60%_center] md:h-full" />
+        </picture>
       </div>
-
-      {/* Subtle Floating Oven Embers Canvas */}
-      <EmberCanvas />
-
-      {/* Main Hero Editorial Content */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 w-full my-auto">
-        <div className="grid lg:grid-cols-12 gap-8 items-end">
-          {/* Left Editorial Column */}
-          <div className="lg:col-span-8 space-y-6" id="heroEditorialCol">
-            {/* Kicker badge */}
-            <div className="inline-flex items-center gap-3 text-xs sm:text-sm tracking-[0.26em] uppercase text-stone-300 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#e84a27] shadow-[0_0_10px_#e84a27]" />
-              <span id="heroBadgeText">HEAVENLY PIZZA &middot; GALLE, SRI LANKA</span>
-            </div>
-
-            {/* Editorial Serif Headline */}
-            <h1 className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-bold tracking-tight leading-[1.02] perspective-stage">
-              <span id="heroTitleLine1" className="block text-white drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)]">
-                A little slice
-              </span>
-              <span id="heroTitleLine2" className="block mt-1 drop-shadow-[0_10px_25px_rgba(0,0,0,0.8)]">
-                <span className="text-white">of </span>
-                <em className="italic font-serif font-normal text-[#f04e23]">heaven.</em>
-              </span>
-            </h1>
-
-            {/* Subtitle */}
-            <p id="heroSubtitle" className="text-stone-200/95 text-base sm:text-xl max-w-xl leading-relaxed font-normal pt-1">
-              Big cravings. Beautiful moments.
-              <br />
-              Your next favourite bite is right here in Galle.
-            </p>
-
-            {/* Primary Action Button */}
-            <div className="flex flex-wrap items-center gap-4 pt-2" id="heroCtaRow">
-              <Link
-                href="/menu"
-                className="px-8 py-4 rounded-xl bg-[#e84a27] hover:bg-[#d43815] text-white font-bold text-xs sm:text-sm tracking-[0.16em] uppercase shadow-lg ember-glow transition transform hover:-translate-y-0.5 flex items-center gap-3 btn-magnetic"
-              >
-                <span>EXPLORE THE MENU</span>
-                <span className="text-base leading-none">↗</span>
-              </Link>
-              <Link
-                href="/studio"
-                className="px-6 py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-stone-200 hover:text-white font-bold text-xs sm:text-sm tracking-[0.16em] uppercase transition transform hover:-translate-y-0.5 flex items-center gap-2 btn-magnetic"
-              >
-                <span>SLICE STUDIO</span>
-                <span className="text-base leading-none">✦</span>
-              </Link>
-            </div>
-
-            {/* Hallmark Callout */}
-            <div className="pt-4 max-w-md border-t border-white/10" id="heroMagicCallout">
-              <div className="flex items-start gap-3.5 pt-3">
-                <div className="w-6 h-6 rounded-full border border-ember-500/50 flex items-center justify-center text-ember-400 font-serif text-xs font-bold shrink-0 mt-0.5">
-                  ✦
-                </div>
-                <div>
-                  <div className="text-xs font-bold tracking-[0.2em] uppercase text-white">
-                    PIZZA &middot; PEOPLE &middot; ARTISANAL CRAFT
-                  </div>
-                  <p className="font-serif italic text-stone-300 text-sm sm:text-base mt-0.5">
-                    Bring your appetite. We&apos;ll take it from here.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Floating Circular Gastronomy Seal + Chef's Recommendation Capsule */}
-          <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end gap-5">
-            {/* Gastronomy Crest Seal */}
-            <div
-              id="heroCircleBadge"
-              onClick={handleScrollToSignature}
-              className="hero-circle-badge w-44 h-44 sm:w-48 sm:h-48 rounded-full flex flex-col items-center justify-center text-center p-5 cursor-pointer select-none border border-ember-500/40"
-            >
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-ember-500/60 mb-2 shadow-sm">
-                <img
-                  src="/assets/heavenly-logo.jpg"
-                  alt="Heavenly Pizza Emblem"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <span className="font-serif italic font-bold text-white text-sm sm:text-base leading-tight tracking-wide">
-                MORE THAN
-              </span>
-              <span className="font-serif italic font-bold text-white text-sm sm:text-base leading-tight tracking-wide">
-                A SLICE.
-              </span>
-              <span className="text-[9px] uppercase tracking-[0.24em] text-amber-300/80 font-medium mt-1.5">
-                HEAVENLY PIZZA · GALLE
-              </span>
-            </div>
-
-            {/* Chef's Instant Recommendation Capsule */}
-            <div className="card-cinematic rounded-2xl p-4 w-full max-w-sm backdrop-blur-md border border-white/10">
-              <div className="flex items-center justify-between text-xs mb-2.5">
-                <span className="text-amber-300/95 font-semibold text-[11px] uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  Chef&apos;s Express Selection
-                </span>
-                <span className="text-stone-400 text-[11px]">4.4★ (95+ Reviews)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  data-quick-add="heavenly-mix"
-                  onClick={() => addToCart(MIX.id, MIX.name, MIX.price)}
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-ember-500 hover:bg-ember-600 text-white font-semibold text-xs transition shadow-sm"
-                >
-                  + Add Medium Mix ({formatLKR(MIX.price)})
-                </button>
-                <button
-                  type="button"
-                  data-quick-add="devilled-supreme"
-                  onClick={() => addToCart(DEVILLED.id, DEVILLED.name, DEVILLED.price)}
-                  className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-medium text-xs transition border border-white/10"
-                >
-                  + Devilled ({DEVILLED.price.toLocaleString("en-LK")})
-                </button>
-              </div>
-            </div>
-          </div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,#0D0A09_30%,rgba(13,10,9,.35)_60%,rgba(13,10,9,.45))] md:bg-[linear-gradient(90deg,rgba(13,10,9,.88),rgba(13,10,9,.35)_48%,transparent_70%),linear-gradient(to_top,rgba(13,10,9,.8),transparent_40%)]" />
+      <Embers />
+      <div className="wrap relative pb-10 md:pb-16">
+        <p data-in className="text-[13px] font-semibold tracking-[0.14em] text-gold">THE HEAVENLY EXPERIENCE</p>
+        <h1 aria-label="A Slice of Heaven." className="mt-3 max-w-[11ch] text-hero font-medium">
+          {["A", "Slice", "of", "Heaven."].map((w) => <span key={w} aria-hidden="true" className="mr-[.24em] inline-block overflow-hidden pb-[.12em] align-bottom last:mr-0"><span data-word className={`inline-block ${w === "Heaven." ? "italic" : ""}`}>{w}</span></span>)}
+        </h1>
+        <p data-in className="mt-3 max-w-[40ch] text-base text-white/85">Good food. Great moments. Discover your favourite flavours at Heavenly Pizza.</p>
+        <div className="mt-7 flex flex-col gap-3 xs:flex-row xs:flex-wrap" data-in>
+          <Link href="/menu" className="btn-primary">Explore Our Menu</Link>
+          <Link href="/studio" className="btn-ghost">Build Your Pizza</Link>
         </div>
-      </div>
-
-      {/* Bottom Hero Bar */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-6 flex items-center justify-between text-[11px] tracking-[0.22em] uppercase text-stone-400 font-medium">
-        <a
-          href="#signatureShowcaseSection"
-          className="hover:text-white transition flex items-center gap-2 group"
-        >
-          <span>SCROLL TO EXPLORE DISHES</span>
-          <span className="inline-block group-hover:translate-y-1 transition-transform text-ember-400">↓</span>
-        </a>
-        <span className="hidden sm:inline text-stone-400/80">
-          10,000+ COMMUNITY &middot; KAHADUWAWATTHA, GALLE
-        </span>
+        <div data-in className="mt-9 hidden items-center gap-8 text-[14.5px] text-white/80 md:flex">
+          <span>{SITE.hours}</span>
+          <a href={SITE.maps} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">{SITE.address}</a>
+          <a href="#favourites" className="ml-auto grid h-12 w-12 place-items-center rounded-full border border-white/35" aria-label="Scroll to categories"><ArrowDown data-arrow size={19} /></a>
+        </div>
       </div>
     </section>
   );

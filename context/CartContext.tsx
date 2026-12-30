@@ -1,171 +1,90 @@
 "use client";
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useRef,
-  useCallback,
-  useEffect,
-  ReactNode
-} from "react";
-import { CartItem, OrderMode } from "@/types/menu";
+import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { OrderMode } from "@/data/site";
+import { CartLine, MAX_QTY, isValidLine, totals } from "@/lib/order";
 
-export interface ConfirmationModalState {
-  isOpen: boolean;
-  title: string;
-  summaryText: string;
+interface CartApi {
+  lines: CartLine[];
+  count: number;
+  mode: OrderMode;
+  setMode: (m: OrderMode) => void;
+  sums: ReturnType<typeof totals>;
+  add: (line: CartLine, label: string, replaceKey?: string) => void;
+  setQty: (key: string, qty: number) => void;
+  clear: () => void;
+  cartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
+  /** The menu item shown in the detail dialog, with the cart line being edited if any */
+  detail: { slug: string; line?: CartLine } | null;
+  setDetail: (d: { slug: string; line?: CartLine } | null) => void;
+  studioEdit: CartLine | null;
+  setStudioEdit: (l: CartLine | null) => void;
+  toast: string;
 }
 
-export interface CartContextType {
-  cart: CartItem[];
-  addToCart: (id: string, name: string, price: number) => void;
-  updateQty: (id: string, delta: number) => void;
-  clearCart: () => void;
-  orderMode: OrderMode;
-  setOrderMode: (mode: OrderMode) => void;
-  isCartOpen: boolean;
-  openCart: () => void;
-  closeCart: () => void;
-  confirmationModal: ConfirmationModalState;
-  openConfirmationModal: (title: string, summaryText: string) => void;
-  closeConfirmationModal: () => void;
-  toastMessage: string | null;
-  showToast: (msg: string) => void;
-  cartCount: number;
-  cartSubtotal: number;
-}
-
-const CartContext = createContext<CartContextType | undefined>(undefined);
-
-const INITIAL_CART: CartItem[] = [
-  { id: "heavenly-mix|Large", name: "Heavenly Mix Pizza (Large)", price: 2700, qty: 1 }
-];
+const Ctx = createContext<CartApi | null>(null);
+const KEY = "heavenly-cart-v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>(INITIAL_CART);
-  const [orderMode, setOrderMode] = useState<OrderMode>("Dine-In");
-  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
-  const [confirmationModal, setConfirmationModal] = useState<ConfirmationModalState>({
-    isOpen: false,
-    title: "",
-    summaryText: ""
-  });
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [mode, setMode] = useState<OrderMode>("Dine-In");
+  const [ready, setReady] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [detail, setDetail] = useState<CartApi["detail"]>(null);
+  const [studioEdit, setStudioEdit] = useState<CartLine | null>(null);
+  const [toast, setToast] = useState("");
 
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Clean up toast timer on unmount
   useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) {
-        clearTimeout(toastTimerRef.current);
-      }
-    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+      if (Array.isArray(saved)) setLines(saved.filter(isValidLine));
+    } catch {}
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(lines));
+    } catch {}
+  }, [lines, ready]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const add = useCallback((line: CartLine, label: string, replaceKey?: string) => {
+    setLines((prev) => {
+      const at = replaceKey ? prev.findIndex((l) => l.key === replaceKey) : -1;
+      const rest = prev.filter((l) => l.key !== replaceKey);
+      const same = rest.find((l) => l.key === line.key);
+      if (same) return rest.map((l) => (l === same ? { ...l, qty: Math.min(MAX_QTY, l.qty + line.qty) } : l));
+      return at < 0 ? [...rest, line] : [...rest.slice(0, at), line, ...rest.slice(at)];
+    });
+    setToast(replaceKey ? `${label} updated` : `${label} added to your cart`);
   }, []);
 
-  const showToast = useCallback((msg: string) => {
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
-    }
-    setToastMessage(msg);
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-      toastTimerRef.current = null;
-    }, 2800);
+  const setQty = useCallback((key: string, qty: number) => {
+    setLines((prev) =>
+      qty < 1 ? prev.filter((l) => l.key !== key) : prev.map((l) => (l.key === key ? { ...l, qty: Math.min(MAX_QTY, qty) } : l))
+    );
   }, []);
 
-  const addToCart = useCallback(
-    (id: string, name: string, price: number) => {
-      setCart(prev => {
-        const existingIndex = prev.findIndex(item => item.id === id);
-        if (existingIndex > -1) {
-          const updated = [...prev];
-          updated[existingIndex] = {
-            ...updated[existingIndex],
-            qty: updated[existingIndex].qty + 1
-          };
-          return updated;
-        }
-        return [...prev, { id, name, price, qty: 1 }];
-      });
-      showToast(`Added "${name}" to your order!`);
-    },
-    [showToast]
+  const value = useMemo<CartApi>(
+    () => ({
+      lines, mode, setMode, add, setQty, cartOpen, setCartOpen, detail, setDetail, studioEdit, setStudioEdit, toast,
+      clear: () => setLines([]),
+      count: lines.reduce((s, l) => s + l.qty, 0),
+      sums: totals(lines, mode),
+    }),
+    [lines, mode, add, setQty, cartOpen, detail, studioEdit, toast]
   );
-
-  const updateQty = useCallback((id: string, delta: number) => {
-    setCart(prev => {
-      return prev
-        .map(item => {
-          if (item.id === id) {
-            const newQty = item.qty + delta;
-            return newQty > 0 ? { ...item, qty: newQty } : null;
-          }
-          return item;
-        })
-        .filter((item): item is CartItem => item !== null);
-    });
-  }, []);
-
-  const clearCart = useCallback(() => {
-    setCart([]);
-  }, []);
-
-  const openCart = useCallback(() => {
-    setIsCartOpen(true);
-  }, []);
-
-  const closeCart = useCallback(() => {
-    setIsCartOpen(false);
-  }, []);
-
-  const openConfirmationModal = useCallback((title: string, summaryText: string) => {
-    setConfirmationModal({
-      isOpen: true,
-      title,
-      summaryText
-    });
-  }, []);
-
-  const closeConfirmationModal = useCallback(() => {
-    setConfirmationModal(prev => ({
-      ...prev,
-      isOpen: false
-    }));
-  }, []);
-
-  const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
-  const cartSubtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-
-  const value: CartContextType = {
-    cart,
-    addToCart,
-    updateQty,
-    clearCart,
-    orderMode,
-    setOrderMode,
-    isCartOpen,
-    openCart,
-    closeCart,
-    confirmationModal,
-    openConfirmationModal,
-    closeConfirmationModal,
-    toastMessage,
-    showToast,
-    cartCount,
-    cartSubtotal
-  };
-
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export function useCart(): CartContextType {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error("useCart must be used within a CartProvider");
-  }
-  return context;
+export function useCart() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useCart must be used within a CartProvider");
+  return ctx;
 }
-
-export default CartContext;
