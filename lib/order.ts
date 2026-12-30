@@ -28,7 +28,7 @@ export const studioLine = (studio: StudioConfig, qty = 1): CartLine => ({
 export function resolveLine(line: CartLine) {
   if (line.studio) {
     const s = describeStudio(line.studio);
-    return { name: "Slice Studio Pizza", details: s.details, extras: [] as MenuOption[], unit: s.price, photo: undefined };
+    return { name: "Slice Studio Pizza", details: s.details, extras: [] as MenuOption[], unit: s.price, photo: "/images/studio/thumbs/pizza.webp" as string | undefined };
   }
   const item = getItem(line.slug!);
   const option = item.options?.find((o) => o.label === line.option);

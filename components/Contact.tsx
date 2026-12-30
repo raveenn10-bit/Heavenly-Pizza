@@ -2,7 +2,7 @@ import { ArrowUpRight, Star } from "lucide-react";
 import { SITE } from "@/data/site";
 
 export default function Contact() {
-  const card = "group flex min-h-[132px] flex-col justify-between rounded-feature border border-charcoal/12 bg-white p-5 transition-[border-color,box-shadow] duration-300 hover:border-charcoal/30 hover:shadow-lift sm:p-6";
+  const card = "group flex min-h-[132px] flex-col justify-between rounded-feature border border-charcoal/10 bg-white p-5 transition-[border-color,box-shadow] duration-300 hover:border-charcoal/30 hover:shadow-lift sm:p-6";
   const items = [
     ["Directions", SITE.address, SITE.maps], ["WhatsApp or call", SITE.phone, SITE.whatsapp],
     ["Email", SITE.email, `mailto:${SITE.email}`], ["Delivery", "Order on Uber Eats", SITE.uberEats],
