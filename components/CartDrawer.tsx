@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircle, Pizza, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatLKR } from "@/data/menu";
@@ -24,7 +24,9 @@ export default function CartDrawer() {
     else { setStudioEdit(line); router.push("/studio"); }
   };
   const input = "min-h-[48px] w-full rounded-xl border border-charcoal/20 bg-white px-4 text-base placeholder:text-stone";
-  const needsAddress = mode === "Delivery" && !note.trim();
+  const missing = !name.trim() ? "Add your name to order" : mode === "Delivery" && !note.trim() ? "Add your address to order" : "";
+  const [sent, setSent] = useState(false);
+  useEffect(() => setSent(false), [lines, cartOpen]);
 
   return (
     <Dialog open={cartOpen} onClose={close} label="Your cart" className="drawer bg-ivory text-charcoal">
@@ -73,17 +75,24 @@ export default function CartDrawer() {
                   ))}
                 </div>
               </fieldset>
-              <input aria-label="Your name" autoComplete="name" maxLength={80} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
-              <input aria-label={mode === "Delivery" ? "Delivery address" : "Note for the kitchen"} maxLength={300} placeholder={mode === "Delivery" ? "Delivery address" : "Note for the kitchen (optional)"} value={note} onChange={(e) => setNote(e.target.value)} className={input} />
+              <input id="order-name" aria-label="Your name" autoComplete="name" maxLength={80} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
+              <input id="order-note" aria-label={mode === "Delivery" ? "Delivery address" : "Note for the kitchen"} maxLength={300} placeholder={mode === "Delivery" ? "Delivery address" : "Note for the kitchen (optional)"} value={note} onChange={(e) => setNote(e.target.value)} className={input} />
               <dl className="space-y-1 tabular-nums">
                 <div className="flex justify-between"><dt className="text-stone">Subtotal</dt><dd>{formatLKR(sums.subtotal)}</dd></div>
                 {sums.service > 0 && <div className="flex justify-between"><dt className="text-stone">Service charge (10%)</dt><dd>{formatLKR(sums.service)}</dd></div>}
                 <div className="flex justify-between pt-1 text-xl font-bold"><dt>Total</dt><dd data-testid="cart-total">{formatLKR(sums.total)}</dd></div>
               </dl>
-              {needsAddress ? (
-                <button type="button" disabled className="btn-primary w-full">Add your address to continue</button>
+              {missing ? (
+                <button type="button" onClick={() => document.getElementById(name.trim() ? "order-note" : "order-name")?.focus()} className="btn w-full border border-charcoal/30 bg-white">{missing}</button>
               ) : (
-                <a href={whatsappLink(orderMessage(lines, mode, name, note))} target="_blank" rel="noopener noreferrer" data-testid="order" className="btn-primary w-full"><MessageCircle size={19} />Send order on WhatsApp</a>
+                <a href={whatsappLink(orderMessage(lines, mode, name, note))} target="_blank" rel="noopener noreferrer" data-testid="order" onClick={() => setSent(true)} className="btn w-full bg-[#12683F] text-white hover:bg-[#0D5432]"><MessageCircle size={19} />Send order on WhatsApp</a>
+              )}
+              {sent && (
+                <div role="status" className="card-in rounded-xl bg-ivory-deep p-4">
+                  <p className="font-semibold">Press send in WhatsApp to place your order</p>
+                  <p className="mt-0.5 text-[14px] text-stone">The restaurant only gets it once the message is sent.</p>
+                  <button type="button" onClick={() => { clear(); close(); }} className="mt-1 min-h-[44px] font-semibold text-burgundy">I have sent it, empty my cart</button>
+                </div>
               )}
               <p className="text-[13px] text-stone">{SERVICE_CHARGE_NOTICE} WhatsApp opens with your order written out. The restaurant confirms it on {SITE.phone}{mode === "Delivery" ? ", along with the delivery fee" : ""}.</p>
               <div className="flex justify-between text-[14px] font-semibold">

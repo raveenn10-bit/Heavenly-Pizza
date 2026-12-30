@@ -63,30 +63,36 @@ export function totals(lines: CartLine[], mode: OrderMode) {
 
 export function orderMessage(lines: CartLine[], mode: OrderMode, name: string, note: string) {
   const t = totals(lines, mode);
-  const rows = lines.map((l) => {
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const rows = lines.map((l, i) => {
     const r = resolveLine(l);
     return [
-      `• ${l.qty} x ${r.name}`,
-      ...r.details.map((d) => `   ${d}`),
-      ...r.extras.map((e) => `   + ${e.label} (${formatLKR(e.price)})`),
-      `   ${formatLKR(r.unit)} each = ${formatLKR(r.unit * l.qty)}`,
+      `*${i + 1}. ${r.name} x ${l.qty}*`,
+      ...r.details.map((d) => `- ${d}`),
+      ...r.extras.map((e) => `- ${e.label} (+${formatLKR(e.price)})`),
+      l.qty > 1 ? `${l.qty} x ${formatLKR(r.unit)} = ${formatLKR(r.unit * l.qty)}` : formatLKR(r.unit),
     ].join("\n");
   });
-  return [
-    "*HEAVENLY PIZZA GALLE: NEW ORDER*",
-    `Order type: ${mode}`,
-    name.trim() && `Name: ${name.trim()}`,
-    note.trim() && `${mode === "Delivery" ? "Address / note" : "Note"}: ${note.trim()}`,
-    "--------------------------",
-    ...rows,
-    "--------------------------",
+  const who = [
+    `Order type: *${mode}*`,
+    `Name: ${name.trim()}`,
+    note.trim() && `${mode === "Delivery" ? "Delivery address" : "Note"}: ${note.trim()}`,
+  ];
+  const sums = [
     `Subtotal: ${formatLKR(t.subtotal)}`,
     t.service > 0 && `Service charge (10%): ${formatLKR(t.service)}`,
-    `*Total: ${formatLKR(t.total)}*`,
-    mode === "Delivery" && "Delivery fee: to be confirmed by the restaurant",
-  ]
-    .filter(Boolean)
-    .join("\n");
+    `*TOTAL: ${formatLKR(t.total)}*`,
+    mode === "Delivery" && "Delivery fee: please confirm",
+  ];
+  const block = (list: (string | false)[]) => list.filter(Boolean).join("\n");
+  return [
+    "*NEW ORDER - HEAVENLY PIZZA*",
+    block(who),
+    `*Items (${count})*`,
+    ...rows,
+    block(sums),
+    "Please confirm my order. Thank you!",
+  ].join("\n\n");
 }
 
 export const whatsappLink = (message: string) => `${SITE.whatsapp}?text=${encodeURIComponent(message)}`;

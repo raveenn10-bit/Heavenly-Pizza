@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Pause, Plus, RotateCcw, Rotate3d, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MessageCircle, Pause, Plus, RotateCcw, Rotate3d, ZoomIn, ZoomOut } from "lucide-react";
 import gsap from "gsap";
 import { useCart } from "@/context/CartContext";
 import { formatLKR } from "@/data/menu";
@@ -83,7 +83,7 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
 
 export default function Studio({ level = "h2" }: { level?: "h1" | "h2" }) {
   const H = level;
-  const { add, studioEdit, setStudioEdit } = useCart();
+  const { add, studioEdit, setStudioEdit, setCartOpen } = useCart();
   const [c, setC] = useState<StudioConfig>(DEFAULT_STUDIO);
   const [qty, setQty] = useState(1);
   const [step, setStep] = useState(0);
@@ -189,6 +189,7 @@ export default function Studio({ level = "h2" }: { level?: "h1" | "h2" }) {
                   ))}
                 </dl>
                 <div className="mt-3 flex items-center justify-between gap-4"><Qty value={qty} onChange={setQty} label="your pizza" /><Price value={d.price * qty} id="studio-price" className="font-serif text-[24px] font-semibold" /></div>
+                <button type="button" onClick={() => { order(); setCartOpen(true); }} className="btn mt-3 w-full bg-[#12683F] text-white hover:bg-[#0D5432]"><MessageCircle size={19} />Order on WhatsApp</button>
                 <p className="mt-3 text-[13px] text-stone">{SERVICE_CHARGE_NOTICE}</p>
               </div>
             )}
