@@ -11,10 +11,10 @@ export default function Contact() {
     <section id="contact" className="wrap py-16 sm:py-24">
       <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
         <div>
-          <h2 className="text-section" data-rise>Come and see us</h2>
+          <h2 className="text-section" data-words>Come and see us</h2>
           <p className="mt-3 text-stone" data-rise>{SITE.hours}</p>
           <a href={SITE.maps} target="_blank" rel="noopener noreferrer" data-rise className="mt-7 flex w-fit items-center gap-4">
-            <span className="font-serif text-[52px] leading-none">{SITE.google.rating}</span>
+            <span data-count className="font-serif text-[52px] leading-none">{SITE.google.rating}</span>
             <span><span className="flex gap-0.5 text-orange" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={17} fill={i < 4 ? "currentColor" : "url(#half)"} />)}<svg width="0" height="0"><linearGradient id="half"><stop offset="50%" stopColor="currentColor" /><stop offset="50%" stopColor="transparent" /></linearGradient></svg></span>
               <span className="text-[14px] text-stone underline-offset-4 hover:underline">from {SITE.google.reviews} Google reviews, {SITE.google.checked}</span></span>
           </a>

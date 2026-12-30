@@ -37,8 +37,8 @@ export default function Gallery({ level = "h2" }: { level?: "h1" | "h2" }) {
   const arrow = "absolute top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white text-charcoal";
   return (
     <section id="gallery" className="wrap py-16 sm:py-24">
-      <H className="text-section" data-rise>From our kitchen and garden</H>
-      <div className="mt-8 grid grid-flow-dense auto-rows-[42vw] grid-cols-2 gap-3 sm:gap-4 md:auto-rows-[21vw] md:grid-cols-4 2xl:auto-rows-[300px]" data-stagger>
+      <H className="text-section" data-words>From our kitchen and garden</H>
+      <div className="mt-8 grid grid-flow-dense auto-rows-[42vw] grid-cols-2 gap-3 sm:gap-4 md:auto-rows-[16vw] md:grid-cols-4 2xl:auto-rows-[250px]" data-stagger>
         {SHOTS.map((s, i) => (
           <button key={s.src} type="button" onClick={() => setAt(i)} aria-label={s.video ? s.alt : `View photo: ${s.alt}`} className={`group relative overflow-hidden rounded-card bg-ivory-deep ${s.span}`}>
             <Image src={s.src} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="zoom object-cover" />

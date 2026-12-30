@@ -20,11 +20,11 @@ const TILES: { name: string; id: CategoryId; src: string; span: string }[] = [
 export default function Bento() {
   return (
     <section id="favourites" className="wrap py-16 sm:py-24">
-      <h2 className="text-section" data-rise>Find Your Favourite</h2>
-      <div className="mt-8 grid auto-rows-[44vw] grid-cols-2 gap-3 sm:gap-4 md:auto-rows-[23vw] md:grid-cols-4 2xl:auto-rows-[320px]" data-stagger>
+      <h2 className="text-section" data-words>Find Your Favourite</h2>
+      <div className="mt-8 grid auto-rows-[44vw] grid-cols-2 gap-3 sm:gap-4 md:auto-rows-[17vw] md:grid-cols-4 2xl:auto-rows-[260px]" data-stagger>
         {TILES.map((t) => (
           <Link key={t.id} href={`/menu/${t.id}`} className={`group relative overflow-hidden rounded-feature bg-charcoal text-white ${t.span}`}>
-            <Image src={t.src} alt="" fill sizes={t.span ? "(min-width:768px) 50vw, 100vw" : "(min-width:768px) 25vw, 50vw"} className={`zoom object-cover`} />
+            <Image src={t.src} alt="" fill data-drift sizes={t.span ? "(min-width:768px) 50vw, 100vw" : "(min-width:768px) 25vw, 50vw"} className="!-top-[7%] !h-[114%] object-cover" />
             <span className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/80 via-black/40 to-transparent p-4 pb-10 sm:p-5 sm:pb-12">
               <span className={`font-serif font-semibold leading-tight ${t.id === "pizza" ? "text-[28px] sm:text-[40px]" : "text-[17px] sm:text-[21px]"}`}>{t.name}</span>
               <ArrowUpRight size={20} className="mt-1 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

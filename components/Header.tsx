@@ -33,10 +33,11 @@ export default function Header() {
     <>
       <a href="#main" className="sr-only z-[60] rounded-full bg-burgundy px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${clear ? "text-white" : "border-b border-charcoal/10 bg-ivory text-charcoal"}`}>
+        <span aria-hidden="true" className={`scroll-line absolute inset-x-0 bottom-0 h-[2px] origin-left bg-burgundy ${clear ? "opacity-0" : ""}`} />
         <div className="wrap flex h-[68px] items-center justify-between gap-6 lg:h-[76px]">
-          <Link href="/" aria-label="Heavenly Pizza, home" className="relative block h-[52px] w-[84px] shrink-0">
-            <Image src="/images/brand/heavenly-pizza-logo-white.png" alt="" fill sizes="84px" priority className={`object-contain object-left transition-opacity duration-500 ${clear ? "" : "opacity-0"}`} />
-            <Image src="/images/brand/heavenly-pizza-logo.png" alt="" width={52} height={52} className={`absolute left-0 top-0 rounded-xl transition-opacity duration-500 ${clear ? "opacity-0" : ""}`} />
+          <Link href="/" aria-label="Heavenly Pizza, home" className="relative block h-[56px] w-[86px] transition-transform duration-500 ease-out hover:scale-105 lg:h-[62px] lg:w-[95px] shrink-0">
+            <Image src="/images/brand/heavenly-pizza-logo-white.png" alt="" fill sizes="95px" priority className={`object-contain object-left transition-opacity duration-500 ${clear ? "" : "opacity-0"}`} />
+            <Image src="/images/brand/heavenly-pizza-logo-badge.png" alt="" fill sizes="95px" className={`rounded-xl object-contain object-left transition-opacity duration-500 ${clear ? "opacity-0" : ""}`} />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-7 text-[14.5px] font-medium xl:flex">
             {NAV.map(([label, href]) => (

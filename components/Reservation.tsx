@@ -64,7 +64,7 @@ export default function Reservation({ level = "h2" }: { level?: "h1" | "h2" }) {
     <section id="reserve" className="relative overflow-hidden bg-charcoal py-16 text-white sm:py-24">
       <div className="wrap grid gap-10 lg:grid-cols-[.8fr_1fr] lg:gap-20">
         <div className="flex flex-col">
-          <H className="text-section" data-rise>Save a table under the tree</H>
+          <H className="text-section" data-words>Save a table under the tree</H>
           <p className="mt-4 max-w-[42ch] text-white/75" data-rise>Sit in the garden or inside. Tell us when you are coming and we will confirm your table on WhatsApp.</p>
           <div className="relative mt-8 min-h-[260px] flex-1" ><div data-mask className="absolute inset-0 overflow-hidden rounded-feature"><Image src="/images/gallery/heavenly-pizza-garden-seating.webp" alt="Garden seating under a lit tree at Heavenly Pizza, Galle" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></div></div>
         </div>

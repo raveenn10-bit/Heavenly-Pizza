@@ -11,7 +11,7 @@ export default function Footer() {
     <footer className="bg-charcoal pb-[calc(62px+env(safe-area-inset-bottom))] text-[15px] text-white md:pb-0">
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_.8fr_1.5fr_1.2fr]">
         <div>
-          <Image src="/images/brand/heavenly-pizza-logo-white.png" alt="Heavenly Pizza" width={150} height={94} />
+          <Image src="/images/brand/heavenly-pizza-logo-white.png" alt="Heavenly Pizza" width={200} height={125} className="logo-float" />
           <p className="mt-5 max-w-[30ch] text-white/75">Pizza, kottu, rice and cold drinks on Kithulampitiya Road, Galle.</p>
         </div>
         <nav aria-label="Footer"><h2 className={h}>Visit</h2><ul>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowDown } from "lucide-react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SITE } from "@/data/site";
 
 /** Slow embers over the photograph. Stops when off screen. */
@@ -43,6 +44,7 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const photo = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.timeline({ defaults: { ease: "power4.out" } })
@@ -58,19 +60,25 @@ export default function Hero() {
       addEventListener("pointermove", move);
       return () => removeEventListener("pointermove", move);
     });
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // leaving the hero: the photo sinks slower than the page and the words let go first
+      const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
+      gsap.to("[data-sink]", { yPercent: 16, ease: "none", scrollTrigger: st });
+      gsap.to("[data-leave]", { y: -70, opacity: 0, ease: "none", scrollTrigger: { ...st, end: "70% top" } });
+    });
     return () => mm.revert();
   }, []);
   return (
     <section ref={root} className="relative flex min-h-[620px] flex-col justify-end overflow-hidden bg-[#0D0A09] text-white [height:calc(100svh-62px)] md:h-[100svh]">
-      <div ref={photo} className="absolute inset-0">
+      <div data-sink className="absolute inset-0"><div ref={photo} className="absolute inset-0">
         <picture>
           <source media="(max-width: 767px)" srcSet="/images/hero/pizza-cheese-pull-mobile.webp" />
           <img src="/images/hero/pizza-cheese-pull.webp" alt="A slice of pizza lifted from the board, trailing melted cheese" fetchPriority="high" className="h-[72%] w-full object-cover object-[60%_center] md:h-full" />
         </picture>
-      </div>
+      </div></div>
       <div className="absolute inset-0 bg-[linear-gradient(to_top,#0D0A09_30%,rgba(13,10,9,.35)_60%,rgba(13,10,9,.45))] md:bg-[linear-gradient(90deg,rgba(13,10,9,.88),rgba(13,10,9,.35)_48%,transparent_70%),linear-gradient(to_top,rgba(13,10,9,.8),transparent_40%)]" />
       <Embers />
-      <div className="wrap relative pb-10 md:pb-16">
+      <div data-leave className="wrap relative pb-10 md:pb-16">
         <p data-in className="text-[13px] font-semibold tracking-[0.14em] text-gold">THE HEAVENLY EXPERIENCE</p>
         <h1 aria-label="A Slice of Heaven." className="mt-3 max-w-[11ch] text-hero font-medium">
           {["A", "Slice", "of", "Heaven."].map((w) => <span key={w} aria-hidden="true" className="mr-[.24em] inline-block overflow-hidden pb-[.12em] align-bottom last:mr-0"><span data-word className={`inline-block ${w === "Heaven." ? "italic" : ""}`}>{w}</span></span>)}

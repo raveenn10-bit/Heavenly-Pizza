@@ -16,11 +16,11 @@ const sizesText = (i: MenuItem) => {
 function Card({ item, list }: { item: MenuItem; list: boolean }) {
   const { setDetail } = useCart();
   return (
-    <li className="card-in">
+    <li className="scroll-card">
       <button type="button" onClick={() => setDetail({ slug: item.slug })} aria-label={`${item.name}, ${priceLabel(item)}. ${item.options || item.addons ? "Customize and order" : "View details"}`}
         className={`group flex h-full w-full overflow-hidden rounded-card border border-charcoal/10 bg-white text-left transition duration-300 ease-out hover:border-charcoal/20 hover:shadow-lift ${list ? "flex-row" : "flex-col"}`}>
         <span className={`relative block shrink-0 overflow-hidden ${list ? "w-28 self-stretch sm:w-36" : "aspect-square w-full"}`}>
-          <Food item={item} sizes={list ? "144px" : "(min-width:1280px) 320px, (min-width:768px) 33vw, 50vw"} className="zoom" />
+          <Food item={item} sizes={list ? "144px" : "(min-width:1024px) 270px, (min-width:768px) 33vw, 50vw"} className="zoom" />
         </span>
         <span className={`flex flex-1 flex-col p-3 sm:p-4 ${list ? "min-h-[104px] justify-center" : ""}`}>
           <span className="flex items-start justify-between gap-1.5 text-[15px] font-bold leading-snug sm:text-[17px]">{item.name}{item.tags?.includes("veg") && <Leaf size={16} className="mt-1 shrink-0 text-[#4B7A3A]" aria-label="Vegetarian" />}</span>
@@ -100,7 +100,7 @@ export default function MenuBrowser({ initial = "all", heading }: { initial?: Ca
       {groups.map(({ c, items }) => (
         <div key={c?.id ?? "one"} className="mt-6">
           {c && <h2 className="mb-4 mt-10 text-[24px] sm:text-[28px]">{c.name}</h2>}
-          <ul key={`${cat}-${tier}-${q}`} className={list ? "grid gap-3 md:grid-cols-2 xl:grid-cols-3" : "grid grid-cols-1 gap-3 xs:grid-cols-2 sm:gap-5 md:grid-cols-3 xl:grid-cols-4"}>
+          <ul key={`${cat}-${tier}-${q}`} className={list ? "grid gap-3 md:grid-cols-2 xl:grid-cols-3" : "grid grid-cols-1 gap-3 xs:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"}>
             {items.map((i) => <Card key={i.slug} item={i} list={list} />)}
           </ul>
         </div>

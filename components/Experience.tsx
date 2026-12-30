@@ -12,7 +12,7 @@ export default function Experience({ level = "h2", more = true }: { level?: "h1"
     <section className="wrap py-16 sm:py-24">
       <div className="grid gap-10 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-5 md:self-center">
-          <H className="text-section" data-rise>An evening at Heavenly Pizza</H>
+          <H className="text-section" data-words>An evening at Heavenly Pizza</H>
           <p className="mt-4 max-w-[46ch] text-stone" data-rise>Come in past the garden and pick your spot. There are benches under the tree when the night is cool, and tables under warm pendant lamps inside.</p>
           <p className="mt-3 max-w-[46ch] text-stone" data-rise>You will find us on Kithulampitiya Road in Galle. {SITE.hours}.</p>
           <div className="mt-7 flex flex-wrap gap-3" data-rise>

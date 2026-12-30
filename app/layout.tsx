@@ -20,8 +20,9 @@ export const viewport: Viewport = { themeColor: "#211C18", viewportFit: "cover" 
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" id="top" data-scroll-behavior="smooth" className={`${manrope.variable} ${playfair.variable}`}>
+    <html lang="en" suppressHydrationWarning id="top" data-scroll-behavior="smooth" className={`${manrope.variable} ${playfair.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.hp)document.documentElement.classList.add("no-intro");sessionStorage.hp=1}catch(e){}` }} />
         <CartProvider>
           <Header />
           <main id="main">{children}</main>
