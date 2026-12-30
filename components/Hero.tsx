@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { ArrowDown } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { onOpen } from "@/lib/intro";
 import { SITE } from "@/data/site";
 
 /** Slow embers over the photograph. Stops when off screen. */
@@ -47,11 +48,13 @@ export default function Hero() {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.timeline({ defaults: { ease: "power4.out" } })
+      // held until the brand film lifts
+      const enter = gsap.timeline({ paused: true, defaults: { ease: "power4.out" } })
         .from("[data-word]", { yPercent: 115, rotate: 3, duration: 1.2, stagger: 0.09 }, 0.1)
         .from("[data-in]", { y: 22, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 0.55);
-      gsap.fromTo(photo.current, { scale: 1.12 }, { scale: 1.03, duration: 2.6, ease: "power3.out" });
+      const settle = gsap.fromTo(photo.current, { scale: 1.12 }, { scale: 1.03, duration: 2.6, ease: "power3.out", paused: true });
       gsap.to("[data-arrow]", { y: 7, repeat: -1, yoyo: true, duration: 1.1, ease: "sine.inOut" });
+      return onOpen(() => { enter.play(); settle.play(); });
     });
     mm.add("(prefers-reduced-motion: no-preference) and (hover: hover)", () => {
       const x = gsap.quickTo(photo.current, "x", { duration: 1.4, ease: "power3" });

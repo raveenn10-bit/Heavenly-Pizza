@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/webp"], localPatterns: [{ pathname: "/images/**" }] },
   async headers() {
     return [
+      { source: "/brand-intro/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       {
         source: "/:path*",
         headers: [

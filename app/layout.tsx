@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ReactNode } from "react";
+import BrandPreloader from "@/components/BrandPreloader";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning id="top" data-scroll-behavior="smooth" className={`${manrope.variable} ${playfair.variable}`}>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.hp)document.documentElement.classList.add("no-intro");sessionStorage.hp=1}catch(e){}` }} />
+        <BrandPreloader />
         <CartProvider>
           <Header />
           <main id="main">{children}</main>
