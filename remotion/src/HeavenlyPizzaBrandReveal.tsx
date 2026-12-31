@@ -7,6 +7,7 @@ import { IngredientMotion } from "./scenes/IngredientMotion";
 import { LogoReveal, useScrub } from "./scenes/LogoReveal";
 import { PizzaSliceReveal } from "./scenes/PizzaSliceReveal";
 import { at, C, IO, useFrameBox } from "./theme";
+import { FPS, FRAMES, scoreAt } from "./timing";
 
 const Stage = () => {
   const f = useCurrentFrame(), t = at(f, 9, 24);
@@ -45,13 +46,14 @@ const Film = () => {
   );
 };
 
-/** 105 frames at 30 fps, clean */
-export const HeavenlyPizzaBrandReveal = () => <Film />;
+/** Eight seconds at 60 fps, clean */
+export const HeavenlyPizzaBrandReveal = () => <Freeze frame={scoreAt(useCurrentFrame() / FPS)}><Film /></Freeze>;
 
 /**
- * Moments inside each frame's open shutter: ten while things move fast, one while the name is written and the logo rests.
- * tools/encode.py averages them into true motion blur and must use the same rule.
+ * Moments inside each frame's open shutter: five while things move, one while the name is written and the logo rests.
+ * render.mjs hands the counts to tools/encode.py, which averages them into true motion blur.
  */
-const samples = (f: number) => (f < 64 || (f >= 87 && f < 97) ? 10 : 1);
-export const MOMENTS = Array.from({ length: 105 }, (_, f) => Array.from({ length: samples(f) }, (_, k) => f + (k / samples(f)) * 0.5)).flat();
+const samples = (n: number) => { const f = scoreAt(n / FPS); return f < 63 || (f >= 86 && f < 98) ? 5 : 1; };
+export const COUNTS = Array.from({ length: FRAMES }, (_, n) => samples(n));
+const MOMENTS = COUNTS.flatMap((c, n) => Array.from({ length: c }, (_, k) => scoreAt((n + (k / c) * 0.6) / FPS)));
 export const Shutter = () => <Freeze frame={MOMENTS[useCurrentFrame()]}><Film /></Freeze>;

@@ -2,7 +2,7 @@ import { Easing, interpolate, useVideoConfig } from "remotion";
 
 export const C = { burgundy: "#842B20", orange: "#E98225", gold: "#D6BA8C", ivory: "#FAF7F0", charcoal: "#211C18", tomato: "#C8391F", logo: "#FF3006" };
 
-export const OUT = Easing.bezier(0.16, 1, 0.3, 1);
+export const OUT = Easing.bezier(0.25, 0.75, 0.25, 1);
 export const IO = Easing.bezier(0.65, 0, 0.35, 1);
 export const SWEEP = Easing.bezier(0.33, 0.02, 0.2, 1);
 export const LINEAR = Easing.linear;

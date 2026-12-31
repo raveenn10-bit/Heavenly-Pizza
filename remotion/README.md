@@ -1,6 +1,6 @@
 # Heavenly Pizza brand reel
 
-"A Slice of Heaven": 105 frames at 30 fps, one film in three shapes. This folder has its own `package.json`, so none of it reaches website visitors.
+"A Slice of Heaven": 8 seconds at 60 fps, one film in three shapes. This folder has its own `package.json`, so none of it reaches website visitors.
 
 | Command | What it does |
 |---|---|
@@ -12,7 +12,9 @@ Rendering also needs `ffmpeg`, and Python with `numpy`, `scipy`, `pillow`. After
 
 ## Scenes
 
-| Frames | File | What happens |
+To change the pace, edit `src/data/score.json`: pairs of [seconds, position in the score]. The scenes are written against that score.
+
+| Score | File | What happens |
 |---|---|---|
 | 0 to 18 | `src/scenes/ColorBurst.tsx` | Brush ribbons in the brand colours |
 | 18 to 39 | `src/scenes/IngredientMotion.tsx` | Real ingredients ride in |

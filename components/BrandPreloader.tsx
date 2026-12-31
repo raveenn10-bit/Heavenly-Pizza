@@ -6,20 +6,21 @@ import gsap from "gsap";
 import { OPEN } from "@/lib/intro";
 
 /** Raise when the films in public/brand-intro are rendered again, so nobody keeps an old copy */
-const VERSION = 1;
+const VERSION = 2;
 
 /** Runs while the page is still arriving, before React: picks the right film and starts it. */
 const BOOT = `(function(){var o=document.getElementById("brand-intro"),v=o.querySelector("video"),c=navigator.connection;
 o.querySelector("button").addEventListener("click",function(){o.dataset.skip=""});
 if(matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&(c.saveData||/2g/.test(c.effectiveType)))){o.dataset.still="";return}
 v.addEventListener("playing",function(){o.dataset.playing=""});
+v.addEventListener("ended",function(){setTimeout(function(){if(!document.documentElement.hasAttribute("data-open"))o.style.display="none"},1500)});
 var webm=!/^Apple/.test(navigator.vendor)&&v.canPlayType('video/webm; codecs="vp9"');
 v.muted=true;v.src="/brand-intro/heavenly-brand-intro-"+(innerWidth/innerHeight<1.25?"mobile":"desktop")+(webm?".webm":".mp4")+"?v=${VERSION}";
 var p=v.play();if(p)p.catch(function(){o.dataset.still=""})})()`;
 
 const START_BY = 2600;  // ms after navigation: no moving picture by then, show the logo instead
 const STILL = 700;      // how long that logo stays
-const LONGEST = 7500;   // whatever happens, the site is open by now
+const LONGEST = 12000;  // whatever happens, the site is open by now
 const SCROLL_KEYS = [" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"];
 
 /**

@@ -5,7 +5,7 @@ import { at, OUT, rnd, useFrameBox } from "../theme";
 export const PizzaSliceReveal = () => {
   const f = useCurrentFrame();
   const { w, h, u, tall, wide } = useFrameBox();
-  const land = spring({ frame: f - 38, fps: 30, config: { damping: 13, stiffness: 150, mass: 0.8 } }), t = at(f, 38, 43);
+  const land = spring({ frame: f - 38, fps: 30, config: { damping: 16, stiffness: 120, mass: 0.8 } }), t = at(f, 38, 43);
   const z = u * (tall ? 900 : wide ? 1060 : 900), cy = h * 0.49, drift = (f - 45) * 0.6 * u;
   const burst = at(f, 40, 56, 0, 1, OUT);
   return (

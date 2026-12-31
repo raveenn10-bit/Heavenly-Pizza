@@ -57,7 +57,8 @@
 @keyframes card-in { from { opacity: 0; transform: translateY(14px); } }
 
 /* Brand film over the first paint of a full page load (components/BrandPreloader.tsx) */
-#brand-intro { position: fixed; inset: 0; z-index: 70; overflow: hidden; touch-action: none; overscroll-behavior: contain; animation: bi-failsafe 0s linear 8s forwards; }
+#brand-intro { position: fixed; inset: 0; z-index: 70; overflow: hidden; touch-action: none; overscroll-behavior: contain; animation: bi-failsafe 0s linear 13s forwards; }
+#brand-intro[data-still] { animation-delay: 6s; }
 @keyframes bi-failsafe { to { visibility: hidden; pointer-events: none; } }
 .bi-under, .bi-face { position: absolute; inset: 0; }
 .bi-under { background: #842B20; }
@@ -93,7 +94,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(46px) scale(.95); } }
 
 @media (prefers-reduced-motion: reduce) {
-  #brand-intro { animation-delay: 8s !important; }
+  #brand-intro { animation-delay: 6s !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after, ::backdrop { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
